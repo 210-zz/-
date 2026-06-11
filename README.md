@@ -1,75 +1,45 @@
-# 🚀 AI OmniHub — 全能AI中枢工作站
+# 蜂巢意志 (SwarmQueen)
 
-> 2026年创新全栈项目 · 集成AI内容生成、热榜监控、知识图谱、工作流引擎
+Roguelike + 虫群召唤游戏。玩家扮演虫后，指挥虫群从弱小成长为遮天蔽日的虫群之王。
 
-## 📋 项目概述
+## 游戏特色
 
-AI OmniHub 是一个一站式AI工作站，整合了当前最热门的AI能力：
+- **虫群召唤**：收集并召唤各种虫子组成你的虫群
+- **技能系统**：丰富的技能搭配，参考咒语旅团
+- **成长曲线**：从弱小到强大，参考吸血鬼幸存者
+- **虫群指挥**：指挥虫群协同作战，参考 Pikmin
 
-| 模块 | 功能 | 热点来源 |
-|------|------|----------|
-| 🔥 热榜聚合 | 多平台热榜实时监控 (GitHub/HackerNews/知乎/微博) | 今日热榜 |
-| ✍️ AI创作 | 文案/短视频脚本/代码一键生成 | MoneyPrinterTurbo |
-| 📊 知识图谱 | 交互式知识图谱可视化 | Understand-Anything |
-| 🔄 工作流引擎 | 可视化AI工作流编排 | Agent Governance |
-| 📄 文档智能 | OCR识别+智能摘要 | GLM-OCR |
-| 🎙️ 语音助手 | 实时语音对话 | Dograh Voice AI |
+## 技术栈
 
-## 🏗️ 技术栈
+- **引擎**: Godot 4.6
+- **语言**: GDScript
+- **渲染**: 2D (Pixel Art 风格)
+- **平台**: PC
+- **操作**: 键盘鼠标 (WASD 移动)
 
-- **前端**: Vue.js 3 + Tailwind CSS + ECharts + D3.js
-- **后端**: Python FastAPI + SQLite + WebSocket
-- **AI引擎**: 多模型适配 (OpenAI/本地模型/Ollama)
-- **部署**: 一键启动脚本 (Windows/Linux/macOS)
-
-## 🚀 快速开始
-
-```bash
-# 1. 安装依赖
-cd backend && pip install -r requirements.txt
-
-# 2. 启动后端
-python main.py
-
-# 3. 打开前端
-# 浏览器访问 http://localhost:8000
-```
-
-## 📁 项目结构
+## 项目结构
 
 ```
-AI-OmniHub/
-├── backend/
-│   ├── main.py              # FastAPI 入口
-│   ├── requirements.txt     # Python 依赖
-│   ├── config.py            # 配置管理
-│   ├── database.py          # 数据库层
-│   ├── routers/
-│   │   ├── trending.py      # 热榜API
-│   │   ├── creator.py       # AI创作API
-│   │   ├── knowledge.py     # 知识图谱API
-│   │   ├── workflow.py      # 工作流API
-│   │   ├── ocr.py           # 文档智能API
-│   │   └── voice.py         # 语音助手API
-│   ├── services/
-│   │   ├── ai_engine.py     # AI引擎服务
-│   │   ├── crawler.py       # 热榜爬虫
-│   │   ├── graph.py         # 图谱引擎
-│   │   └── ocr_engine.py    # OCR引擎
-│   └── models/
-│       └── schemas.py       # 数据模型
-├── frontend/
-│   └── index.html           # 单页面应用
-├── data/                    # 数据存储
-├── start.bat                # Windows启动脚本
-├── start.sh                 # Linux/macOS启动脚本
-└── README.md
+├── CLAUDE.md           # 项目配置
+├── project.godot       # Godot 项目文件
+├── data/               # 游戏数据
+│   ├── bugs/           # 虫子数据
+│   ├── skills/         # 技能数据
+│   └── recipes/        # 合成配方
+├── scenes/             # 场景文件
+├── scripts/            # GDScript 脚本
+├── design/             # 设计文档
+└── production/         # 生产数据
 ```
 
-## 📊 API 文档
+## 快速开始
 
-启动后访问: http://localhost:8000/docs (Swagger UI)
+1. 安装 [Godot 4.6](https://godotengine.org/)
+2. 打开 `project.godot`
+3. 运行游戏
 
-## 📜 License
+## 参考游戏
 
-MIT License © 2026 AI OmniHub
+- 咒语旅团（技能系统）
+- 吸血鬼幸存者（成长曲线）
+- Pikmin（虫群指挥）
