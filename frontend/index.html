@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI OmniHub — 全能AI中枢工作站</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+        :root {
+            --bg-primary: #0a0f1a;
+            --bg-secondary: #111827;
+            --bg-card: #1a2332;
+            --bg-card-hover: #1e2a3d;
+            --accent: #3b82f6;
+            --accent-purple: #8b5cf6;
+            --accent-green: #10b981;
+            --accent-orange: #f59e0b;
+            --accent-pink: #ec4899;
+            --accent-cyan: #06b6d4;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: #1e293b;
+            --glow-blue: 0 0 30px rgba(59, 130, 246, 0.3);
+            --glow-purple: 0 0 30px rgba(139, 92, 246, 0.3);
+        }
+        body { background: var(--bg-primary); color: var(--text-primary); overflow-x: hidden; }
+        .glass { background: rgba(26, 35, 50, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.05); }
+        .glass-strong { background: rgba(26, 35, 50, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.08); }
+        .glow-blue { box-shadow: var(--glow-blue); }
+        .glow-purple { box-shadow: var(--glow-purple); }
+        .gradient-text { background: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .gradient-border { position: relative; }
+        .gradient-border::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: linear-gradient(135deg, #3b82f6, #8b5cf6); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+        .btn-primary { background: linear-gradient(135deg, #3b82f6, #2563eb); transition: all 0.3s; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4); }
+        .btn-purple { background: linear-gradient(135deg, #8b5cf6, #7c3aed); transition: all 0.3s; }
+        .btn-purple:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(139, 92, 246, 0.4); }
+        .card { transition: all 0.3s; }
+        .card:hover { transform: translateY(-4px); border-color: rgba(59, 130, 246, 0.3); }
+        .pulse { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .fade-in { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .slide-in { animation: slideIn 0.3s ease-out; }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+        .typing::after { content: '|'; animation: blink 1s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-primary); }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+        .sidebar-item { transition: all 0.2s; border-left: 3px solid transparent; }
+        .sidebar-item:hover, .sidebar-item.active { background: rgba(59, 130, 246, 0.1); border-left-color: #3b82f6; }
+        .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 500; }
+        .tag-blue { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+        .tag-green { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+        .tag-purple { background: rgba(139, 92, 246, 0.2); color: #a78bfa; }
+        .tag-orange { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+        .hot-badge { background: linear-gradient(135deg, #ef4444, #f97316); }
+        .graph-node { cursor: pointer; transition: all 0.2s; }
+        .graph-node:hover { filter: brightness(1.3); }
+        .workflow-node { cursor: move; }
+        .tab-active { border-bottom: 2px solid #3b82f6; color: #3b82f6; }
+        .markdown-body h1, .markdown-body h2, .markdown-body h3 { margin-top: 1em; margin-bottom: 0.5em; font-weight: 600; }
+        .markdown-body p { margin-bottom: 0.8em; line-height: 1.8; }
+        .markdown-body ul, .markdown-body ol { margin-left: 1.5em; margin-bottom: 0.8em; }
+        .markdown-body code { background: rgba(59, 130, 246, 0.15); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+        .markdown-body pre { background: #0d1117; padding: 16px; border-radius: 8px; overflow-x: auto; margin: 1em 0; }
+        .markdown-body pre code { background: transparent; padding: 0; }
+        .markdown-body table { width: 100%; border-collapse: collapse; margin: 1em 0; }
+        .markdown-body th, .markdown-body td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; }
+        .markdown-body th { background: rgba(59, 130, 246, 0.1); }
+        .stat-card { background: linear-gradient(135deg, rgba(26, 35, 50, 0.9), rgba(30, 42, 61, 0.9)); }
+    </style>
+</head>
+<body>
+<div id="app">
+    <!-- 整体布局 -->
+    <div class="flex h-screen">
+        <!-- 侧边栏 -->
+        <aside class="w-64 glass-strong flex flex-col z-50">
+            <!-- Logo -->
+            <div class="p-5 border-b border-gray-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-xl">🧠</div>
+                    <div>
+                        <h1 class="text-lg font-bold gradient-text">AI OmniHub</h1>
+                        <p class="text-xs text-gray-500">全能AI中枢工作站</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 导航菜单 -->
+            <nav class="flex-1 py-4 overflow-y-auto">
+                <div class="px-4 mb-2 text-xs text-gray-500 uppercase tracking-wider">功能模块</div>
+                <button v-for="item in navItems" :key="item.id"
+                        @click="currentModule = item.id"
+                        :class="['sidebar-item w-full flex items-center gap-3 px-5 py-3 text-left', currentModule === item.id ? 'active text-blue-400' : 'text-gray-400 hover:text-gray-200']">
+                    <span class="text-lg">{{ item.icon }}</span>
+                    <span class="text-sm font-medium">{{ item.name }}</span>
+                    <span v-if="item.badge" class="ml-auto text-xs bg-blue-500/20 text-blue-400 px-2 py-0.5 rounded-full">{{ item.badge }}</span>
+                </button>
+            </nav>
+
+            <!-- 底部状态 -->
+            <div class="p-4 border-t border-gray-800">
+                <div class="flex items-center gap-2 text-xs text-gray-500">
+                    <span class="w-2 h-2 rounded-full bg-green-500 pulse"></span>
+                    <span>系统运行中</span>
+                    <span class="ml-auto">v1.0.0</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="flex-1 flex flex-col overflow-hidden">
+            <!-- 顶部栏 -->
+            <header class="h-14 glass-strong border-b border-gray-800 flex items-center justify-between px-6">
+                <div class="flex items-center gap-4">
+                    <h2 class="text-lg font-semibold">{{ currentNavItem.name }}</h2>
+                    <span class="text-sm text-gray-500">{{ currentNavItem.desc }}</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="relative">
+                        <input v-model="searchQuery" type="text" placeholder="搜索..."
+                               class="w-64 bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-1.5 text-sm focus:outline-none focus:border-blue-500 transition">
+                    </div>
+                    <button @click="refreshCurrent" class="p-2 rounded-lg hover:bg-gray-800 transition" title="刷新">
+                        🔄
+                    </button>
+                </div>
+            </header>
+
+            <!-- 内容区域 -->
+            <div class="flex-1 overflow-y-auto p-6">
+
+                <!-- ============ 仪表盘 ============ -->
+                <div v-if="currentModule === 'dashboard'" class="fade-in">
+                    <!-- 统计卡片 -->
+                    <div class="grid grid-cols-4 gap-4 mb-6">
+                        <div v-for="stat in stats" :key="stat.label" class="stat-card rounded-xl p-5 card">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-2xl">{{ stat.icon }}</span>
+                                <span :class="['text-xs font-medium px-2 py-0.5 rounded', stat.trend > 0 ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400']">
+                                    {{ stat.trend > 0 ? '↑' : '↓' }} {{ Math.abs(stat.trend) }}%
+                                </span>
+                            </div>
+                            <div class="text-2xl font-bold">{{ stat.value }}</div>
+                            <div class="text-sm text-gray-500 mt-1">{{ stat.label }}</div>
+                        </div>
+                    </div>
+
+                    <!-- 快速入口 -->
+                    <h3 class="text-lg font-semibold mb-4">⚡ 快速入口</h3>
+                    <div class="grid grid-cols-3 gap-4 mb-6">
+                        <button v-for="quick in quickActions" :key="quick.module"
+                                @click="currentModule = quick.module"
+                                class="glass rounded-xl p-5 card text-left group">
+                            <div class="text-3xl mb-3">{{ quick.icon }}</div>
+                            <div class="font-semibold mb-1">{{ quick.title }}</div>
+                            <div class="text-sm text-gray-500">{{ quick.desc }}</div>
+                        </button>
+                    </div>
+
+                    <!-- 最近活动 -->
+                    <h3 class="text-lg font-semibold mb-4">📋 最近活动</h3>
+                    <div class="glass rounded-xl overflow-hidden">
+                        <div v-for="(act, i) in recentActivities" :key="i"
+                             class="flex items-center gap-4 px-5 py-3 border-b border-gray-800 last:border-0 hover:bg-gray-800/30 transition">
+                            <span class="text-xl">{{ act.icon }}</span>
+                            <div class="flex-1">
+                                <div class="text-sm">{{ act.text }}</div>
+                                <div class="text-xs text-gray-500">{{ act.time }}</div>
+                            </div>
+                            <span :class="['tag', act.tagClass]">{{ act.tag }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============ 热榜聚合 ============ -->
+                <div v-if="currentModule === 'trending'" class="fade-in">
+                    <!-- 源选择 -->
+                    <div class="flex gap-2 mb-6 flex-wrap">
+                        <button v-for="src in trendingSources" :key="src.id"
+                                @click="loadTrending(src.id)"
+                                :class="['px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2', activeTrendingSource === src.id ? 'bg-blue-600 text-white' : 'glass hover:bg-gray-700']">
+                            <span>{{ src.icon }}</span>
+                            <span>{{ src.name }}</span>
+                        </button>
+                    </div>
+
+                    <!-- 加载中 -->
+                    <div v-if="trendingLoading" class="flex items-center justify-center py-20">
+                        <div class="text-center">
+                            <div class="text-4xl mb-3 pulse">📡</div>
+                            <div class="text-gray-400">正在抓取数据...</div>
+                        </div>
+                    </div>
+
+                    <!-- 热榜列表 -->
+                    <div v-else-if="trendingItems.length" class="space-y-2">
+                        <div v-for="(item, index) in trendingItems" :key="index"
+                             class="glass rounded-lg px-5 py-4 card flex items-center gap-4">
+                            <div class="flex-shrink-0 w-8 text-center">
+                                <span v-if="index < 3" class="text-xl font-bold text-orange-400">{{ index + 1 }}</span>
+                                <span v-else class="text-lg font-medium text-gray-500">{{ index + 1 }}</span>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <a :href="item.url" target="_blank" class="font-medium hover:text-blue-400 transition truncate block">
+                                    {{ item.title }}
+                                </a>
+                                <div v-if="item.description" class="text-sm text-gray-500 truncate mt-0.5">{{ item.description }}</div>
+                                <div class="flex gap-2 mt-1 flex-wrap">
+                                    <span v-for="tag in item.tags" :key="tag" class="tag tag-blue">{{ tag }}</span>
+                                </div>
+                            </div>
+                            <div class="flex-shrink-0 text-right">
+                                <div v-if="item.score" class="text-sm font-medium text-orange-400">🔥 {{ item.score }}</div>
+                                <div v-if="item.author" class="text-xs text-gray-500">{{ item.author }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============ AI 创作 ============ -->
+                <div v-if="currentModule === 'creator'" class="fade-in">
+                    <div class="grid grid-cols-5 gap-6">
+                        <!-- 左侧输入面板 -->
+                        <div class="col-span-2">
+                            <div class="glass rounded-xl p-5 sticky top-0">
+                                <h3 class="font-semibold mb-4">✍️ 创作设置</h3>
+
+                                <!-- 内容类型 -->
+                                <label class="text-sm text-gray-400 mb-2 block">内容类型</label>
+                                <div class="grid grid-cols-2 gap-2 mb-4">
+                                    <button v-for="ct in contentTypes" :key="ct.id"
+                                            @click="creatorForm.content_type = ct.id"
+                                            :class="['p-2 rounded-lg text-sm text-center transition', creatorForm.content_type === ct.id ? 'bg-blue-600 text-white' : 'bg-gray-800 hover:bg-gray-700 text-gray-300']">
+                                        {{ ct.name }}
+                                    </button>
+                                </div>
+
+                                <!-- 主题输入 -->
+                                <label class="text-sm text-gray-400 mb-2 block">创作主题</label>
+                                <input v-model="creatorForm.topic" type="text" placeholder="输入主题，如：2026年AI发展趋势"
+                                       class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-sm mb-4 focus:outline-none focus:border-blue-500 transition">
+
+                                <!-- 风格 -->
+                                <label class="text-sm text-gray-400 mb-2 block">写作风格</label>
+                                <select v-model="creatorForm.style"
+                                        class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-sm mb-4 focus:outline-none focus:border-blue-500">
+                                    <option value="professional">专业严谨</option>
+                                    <option value="casual">轻松随意</option>
+                                    <option value="humorous">幽默风趣</option>
+                                    <option value="academic">学术正式</option>
+                                    <option value="storytelling">故事叙述</option>
+                                </select>
+
+                                <!-- 长度 -->
+                                <label class="text-sm text-gray-400 mb-2 block">内容长度</label>
+                                <div class="flex gap-2 mb-4">
+                                    <button v-for="len in ['short', 'medium', 'long']" :key="len"
+                                            @click="creatorForm.length = len"
+                                            :class="['flex-1 py-2 rounded-lg text-sm transition', creatorForm.length === len ? 'bg-blue-600 text-white' : 'bg-gray-800 hover:bg-gray-700']">
+                                        {{ {short: '短', medium: '中', long: '长'}[len] }}
+                                    </button>
+                                </div>
+
+                                <!-- 额外指令 -->
+                                <label class="text-sm text-gray-400 mb-2 block">额外要求 (可选)</label>
+                                <textarea v-model="creatorForm.extra_instructions" rows="2" placeholder="如：加入数据图表、使用口语化表达..."
+                                          class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-sm mb-4 focus:outline-none focus:border-blue-500 resize-none"></textarea>
+
+                                <!-- 生成按钮 -->
+                                <button @click="generateContent" :disabled="creatorGenerating || !creatorForm.topic"
+                                        :class="['w-full py-3 rounded-lg font-medium transition flex items-center justify-center gap-2', creatorGenerating ? 'bg-gray-700 cursor-not-allowed' : 'btn-primary']">
+                                    <span v-if="creatorGenerating" class="pulse">⏳</span>
+                                    <span v-else>🚀</span>
+                                    {{ creatorGenerating ? '正在生成...' : '一键生成' }}
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 右侧输出面板 -->
+                        <div class="col-span-3">
+                            <div v-if="!creatorResult && !creatorGenerating" class="glass rounded-xl p-10 text-center">
+                                <div class="text-6xl mb-4">🎨</div>
+                                <div class="text-xl font-semibold mb-2">准备好了吗？</div>
+                                <div class="text-gray-400">选择类型、输入主题，让AI为你创作精彩内容</div>
+                            </div>
+
+                            <div v-if="creatorGenerating" class="glass rounded-xl p-10 text-center">
+                                <div class="text-6xl mb-4 pulse">✨</div>
+                                <div class="text-xl font-semibold mb-2">AI 正在创作中...</div>
+                                <div class="text-gray-400">请稍候，精彩内容即将呈现</div>
+                            </div>
+
+                            <div v-if="creatorResult" class="fade-in">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-xl font-bold">{{ creatorResult.title }}</h3>
+                                    <div class="flex gap-2">
+                                        <button @click="copyContent" class="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-sm transition">📋 复制</button>
+                                        <span class="tag tag-blue">{{ creatorResult.content_type_name }}</span>
+                                        <span class="tag tag-green">{{ creatorResult.word_count }} 字</span>
+                                    </div>
+                                </div>
+                                <div class="glass rounded-xl p-6 markdown-body" v-html="renderMarkdown(creatorResult.content)"></div>
+                            </div>
+
+                            <!-- 历史记录 -->
+                            <div v-if="creationHistory.length" class="mt-6">
+                                <h4 class="text-sm font-semibold text-gray-400 mb-3">📜 历史记录</h4>
+                                <div class="space-y-2">
+                                    <div v-for="item in creationHistory" :key="item.id"
+                                         @click="creatorResult = item; creatorResult.content_type_name = item.content_type"
+                                         class="glass rounded-lg px-4 py-3 flex items-center gap-3 cursor-pointer hover:bg-gray-800/50 transition">
+                                        <span class="text-sm text-gray-500 w-16">{{ formatDate(item.created_at) }}</span>
+                                        <span class="flex-1 truncate text-sm">{{ item.title || item.topic }}</span>
+                                        <span class="tag tag-purple">{{ item.content_type }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============ 知识图谱 ============ -->
+                <div v-if="currentModule === 'knowledge'" class="fade-in">
+                    <div class="grid grid-cols-4 gap-6">
+                        <!-- 控制面板 -->
+                        <div class="col-span-1">
+                            <div class="glass rounded-xl p-5 sticky top-0">
+                                <h3 class="font-semibold mb-4">🧠 知识图谱</h3>
+                                <label class="text-sm text-gray-400 mb-2 block">探索主题</label>
+                                <input v-model="graphTopic" type="text" placeholder="如：人工智能、区块链..."
+                                       class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-sm mb-3 focus:outline-none focus:border-blue-500 transition">
+                                <label class="text-sm text-gray-400 mb-2 block">深度: {{ graphDepth }}</label>
+                                <input v-model.number="graphDepth" type="range" min="1" max="4" class="w-full mb-4">
+                                <button @click="buildGraph" :disabled="graphLoading || !graphTopic"
+                                        :class="['w-full py-2.5 rounded-lg font-medium transition', graphLoading ? 'bg-gray-700 cursor-not-allowed' : 'btn-purple']">
+                                    {{ graphLoading ? '构建中...' : '🔮 构建图谱' }}
+                                </button>
+
+                                <!-- 历史图谱 -->
+                                <div v-if="graphHistory.length" class="mt-4">
+                                    <h4 class="text-sm text-gray-400 mb-2">历史图谱</h4>
+                                    <div v-for="g in graphHistory" :key="g.id"
+                                         @click="loadGraph(g.id)"
+                                         class="p-2 rounded-lg hover:bg-gray-800 cursor-pointer text-sm transition mb-1">
+                                        {{ g.title }}
+                                        <span class="text-xs text-gray-500">{{ g.node_count }}节点</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 图谱可视化 -->
+                        <div class="col-span-3">
+                            <div class="glass rounded-xl overflow-hidden" style="height: 600px;">
+                                <div v-if="!currentGraph" class="h-full flex items-center justify-center">
+                                    <div class="text-center">
+                                        <div class="text-6xl mb-4">🌐</div>
+                                        <div class="text-xl font-semibold mb-2">输入主题，构建知识图谱</div>
+                                        <div class="text-gray-400">AI将自动分析主题并生成交互式知识关系网络</div>
+                                    </div>
+                                </div>
+                                <div id="graphChart" style="width: 100%; height: 100%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============ 工作流引擎 ============ -->
+                <div v-if="currentModule === 'workflow'" class="fade-in">
+                    <div class="flex gap-4 mb-6">
+                        <button @click="showWorkflowTemplate" class="btn-primary px-4 py-2 rounded-lg text-sm font-medium">
+                            ➕ 新建工作流
+                        </button>
+                        <button @click="loadWorkflowTemplates" class="glass px-4 py-2 rounded-lg text-sm hover:bg-gray-700 transition">
+                            📋 模板库
+                        </button>
+                    </div>
+
+                    <!-- 工作流列表 -->
+                    <div v-if="workflowList.length" class="grid grid-cols-2 gap-4 mb-6">
+                        <div v-for="wf in workflowList" :key="wf.id"
+                             class="glass rounded-xl p-5 card">
+                            <div class="flex items-center justify-between mb-3">
+                                <h4 class="font-semibold">{{ wf.name }}</h4>
+                                <div class="flex gap-2">
+                                    <button @click="runWorkflow(wf.id)" class="text-sm bg-green-600/20 text-green-400 px-3 py-1 rounded-lg hover:bg-green-600/30 transition">▶ 运行</button>
+                                    <button @click="editWorkflow(wf)" class="text-sm bg-blue-600/20 text-blue-400 px-3 py-1 rounded-lg hover:bg-blue-600/30 transition">✏️ 编辑</button>
+                                    <button @click="deleteWorkflow(wf.id)" class="text-sm bg-red-600/20 text-red-400 px-3 py-1 rounded-lg hover:bg-red-600/30 transition">🗑️</button>
+                                </div>
+                            </div>
+                            <p class="text-sm text-gray-400 mb-3">{{ wf.description || '无描述' }}</p>
+                            <div class="flex gap-2 text-xs text-gray-500">
+                                <span>{{ wf.nodes?.length || 0 }} 节点</span>
+                                <span>{{ wf.connections?.length || 0 }} 连接</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div v-else class="glass rounded-xl p-10 text-center">
+                        <div class="text-6xl mb-4">⚙️</div>
+                        <div class="text-xl font-semibold mb-2">暂无工作流</div>
+                        <div class="text-gray-400">点击"新建工作流"或从模板开始</div>
+                    </div>
+
+                    <!-- 工作流编辑器 (模态框) -->
+                    <div v-if="showWorkflowEditor" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+                        <div class="glass-strong rounded-2xl w-full max-w-4xl max-h-[80vh] overflow-y-auto p-6">
+                            <div class="flex items-center justify-between mb-6">
+                                <h3 class="text-xl font-bold">{{ editingWorkflow.id ? '编辑工作流' : '新建工作流' }}</h3>
+                                <button @click="showWorkflowEditor = false" class="text-2xl hover:text-red-400 transition">×</button>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 mb-4">
+                                <div>
+                                    <label class="text-sm text-gray-400 mb-1 block">名称</label>
+                                    <input v-model="editingWorkflow.name" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-blue-500">
+                                </div>
+                                <div>
+                                    <label class="text-sm text-gray-400 mb-1 block">描述</label>
+                                    <input v-model="editingWorkflow.description" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-blue-500">
+                                </div>
+                            </div>
+
+                            <!-- 可视化节点编辑器 -->
+                            <div class="bg-gray-900 rounded-xl p-4 mb-4" style="min-height: 300px;">
+                                <div class="flex gap-3 mb-4">
+                                    <button v-for="nt in nodeTypes" :key="nt.type"
+                                            @click="addNode(nt)"
+                                            class="px-3 py-1.5 rounded-lg text-sm bg-gray-800 hover:bg-gray-700 transition">
+                                        {{ nt.icon }} {{ nt.label }}
+                                    </button>
+                                </div>
+                                <div class="flex flex-wrap gap-3">
+                                    <div v-for="(node, i) in editingWorkflow.nodes" :key="node.id"
+                                         class="glass rounded-lg px-4 py-3 flex items-center gap-3">
+                                        <span>{{ getNodeIcon(node.type) }}</span>
+                                        <span class="text-sm">{{ node.label }}</span>
+                                        <button @click="editingWorkflow.nodes.splice(i, 1)" class="text-red-400 hover:text-red-300 text-sm">×</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex justify-end gap-3">
+                                <button @click="showWorkflowEditor = false" class="px-4 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 transition">取消</button>
+                                <button @click="saveCurrentWorkflow" class="btn-primary px-6 py-2 rounded-lg font-medium">💾 保存</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============ 文档智能 ============ -->
+                <div v-if="currentModule === 'ocr'" class="fade-in">
+                    <div class="grid grid-cols-2 gap-6">
+                        <!-- 输入区 -->
+                        <div>
+                            <div class="glass rounded-xl p-5">
+                                <h3 class="font-semibold mb-4">📄 文档分析</h3>
+                                <textarea v-model="ocrText" rows="12" placeholder="粘贴文本内容进行分析..."
+                                          class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-blue-500 resize-none mb-4"></textarea>
+                                <button @click="analyzeDocument" :disabled="ocrLoading || !ocrText"
+                                        :class="['w-full py-2.5 rounded-lg font-medium transition', ocrLoading ? 'bg-gray-700 cursor-not-allowed' : 'btn-primary']">
+                                    {{ ocrLoading ? '分析中...' : '🔍 智能分析' }}
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 结果区 -->
+                        <div>
+                            <div v-if="!ocrResult" class="glass rounded-xl p-10 text-center h-full flex items-center justify-center">
+                                <div>
+                                    <div class="text-6xl mb-4">📑</div>
+                                    <div class="text-xl font-semibold mb-2">粘贴文本开始分析</div>
+                                    <div class="text-gray-400">AI将自动提取摘要和关键词</div>
+                                </div>
+                            </div>
+
+                            <div v-if="ocrResult" class="glass rounded-xl p-5 fade-in">
+                                <h4 class="font-semibold mb-3">📊 分析结果</h4>
+                                <div class="mb-4">
+                                    <label class="text-sm text-gray-400 mb-1 block">原文长度</label>
+                                    <span class="text-sm">{{ ocrResult.original_length }} 字符</span>
+                                </div>
+                                <div class="mb-4">
+                                    <label class="text-sm text-gray-400 mb-1 block">📝 智能摘要</label>
+                                    <div class="bg-gray-800/50 rounded-lg p-4 text-sm leading-relaxed">{{ ocrResult.summary }}</div>
+                                </div>
+                                <div class="mb-4">
+                                    <label class="text-sm text-gray-400 mb-1 block">🏷️ 关键词</label>
+                                    <div class="flex gap-2 flex-wrap">
+                                        <span v-for="kw in ocrResult.keywords" :key="kw" class="tag tag-blue text-sm">{{ kw }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============ 系统设置 ============ -->
+                <div v-if="currentModule === 'settings'" class="fade-in max-w-2xl">
+                    <div class="glass rounded-xl p-6">
+                        <h3 class="text-lg font-semibold mb-6">⚙️ 系统设置</h3>
+
+                        <div class="space-y-6">
+                            <div>
+                                <label class="text-sm text-gray-400 mb-2 block">AI 引擎</label>
+                                <select v-model="settings.aiProvider" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-blue-500">
+                                    <option value="mock">Mock模式 (无需API Key)</option>
+                                    <option value="openai">OpenAI</option>
+                                    <option value="ollama">Ollama (本地)</option>
+                                </select>
+                            </div>
+                            <div v-if="settings.aiProvider === 'openai'">
+                                <label class="text-sm text-gray-400 mb-2 block">OpenAI API Key</label>
+                                <input v-model="settings.apiKey" type="password" placeholder="sk-..."
+                                       class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-blue-500">
+                            </div>
+                            <div v-if="settings.aiProvider === 'ollama'">
+                                <label class="text-sm text-gray-400 mb-2 block">Ollama URL</label>
+                                <input v-model="settings.ollamaUrl" placeholder="http://localhost:11434"
+                                       class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-blue-500">
+                            </div>
+                        </div>
+
+                        <div class="mt-6 pt-6 border-t border-gray-800">
+                            <h4 class="font-semibold mb-3">📊 关于</h4>
+                            <div class="text-sm text-gray-400 space-y-1">
+                                <p>AI OmniHub v1.0.0</p>
+                                <p>全能AI中枢工作站</p>
+                                <p>集成热榜监控 · AI创作 · 知识图谱 · 工作流引擎 · 文档智能</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+const API = '';  // 同源请求
+
+const { createApp, ref, reactive, computed, onMounted, watch, nextTick } = Vue;
+
+createApp({
+    setup() {
+        // ========== 通用状态 ==========
+        const currentModule = ref('dashboard');
+        const searchQuery = ref('');
+
+        const navItems = [
+            { id: 'dashboard', icon: '📊', name: '仪表盘', desc: '系统概览与快速入口' },
+            { id: 'trending', icon: '🔥', name: '热榜聚合', desc: '多平台热门信息聚合', badge: '6源' },
+            { id: 'creator', icon: '✍️', name: 'AI 创作', desc: '智能内容生成引擎' },
+            { id: 'knowledge', icon: '🧠', name: '知识图谱', desc: '交互式知识关系可视化' },
+            { id: 'workflow', icon: '⚙️', name: '工作流', desc: '可视化AI工作流编排' },
+            { id: 'ocr', icon: '📄', name: '文档智能', desc: '文本分析与智能摘要' },
+            { id: 'settings', icon: '⚙️', name: '系统设置', desc: '配置与偏好' },
+        ];
+
+        const currentNavItem = computed(() => navItems.find(n => n.id === currentModule.value) || navItems[0]);
+
+        // ========== 仪表盘 ==========
+        const stats = [
+            { icon: '🔥', label: '热榜数据源', value: '6', trend: 12 },
+            { icon: '✍️', label: 'AI生成次数', value: '1,247', trend: 23 },
+            { icon: '🧠', label: '知识图谱', value: '38', trend: 8 },
+            { icon: '⚙️', label: '工作流运行', value: '856', trend: 15 },
+        ];
+
+        const quickActions = [
+            { icon: '🔥', title: '查看热榜', desc: '获取最新热门信息', module: 'trending' },
+            { icon: '✍️', title: 'AI创作', desc: '一键生成优质内容', module: 'creator' },
+            { icon: '🧠', title: '知识图谱', desc: '可视化知识关系', module: 'knowledge' },
+            { icon: '⚙️', title: '工作流', desc: '编排自动化流程', module: 'workflow' },
+            { icon: '📄', title: '文档分析', desc: '智能文本摘要', module: 'ocr' },
+            { icon: '📊', title: '数据统计', desc: '查看使用报告', module: 'dashboard' },
+        ];
+
+        const recentActivities = [
+            { icon: '🔥', text: '获取了 GitHub Trending 热榜数据', time: '2分钟前', tag: '热榜', tagClass: 'tag-orange' },
+            { icon: '✍️', text: '生成了一篇关于AI趋势的文章', time: '15分钟前', tag: '创作', tagClass: 'tag-blue' },
+            { icon: '🧠', text: '构建了"人工智能"知识图谱', time: '1小时前', tag: '图谱', tagClass: 'tag-purple' },
+            { icon: '📄', text: '分析了一份技术文档', time: '2小时前', tag: '文档', tagClass: 'tag-green' },
+        ];
+
+        // ========== 热榜 ==========
+        const trendingSources = ref([]);
+        const activeTrendingSource = ref('');
+        const trendingItems = ref([]);
+        const trendingLoading = ref(false);
+
+        async function loadTrendingSources() {
+            try {
+                const resp = await fetch(`${API}/api/trending/sources`);
+                const data = await resp.json();
+                if (data.success) trendingSources.value = data.data;
+            } catch (e) {
+                console.error('加载热榜源失败', e);
+            }
+        }
+
+        async function loadTrending(source) {
+            activeTrendingSource.value = source;
+            trendingLoading.value = true;
+            try {
+                const resp = await fetch(`${API}/api/trending/${source}`);
+                const data = await resp.json();
+                if (data.success) trendingItems.value = data.data.items || [];
+            } catch (e) {
+                console.error('加载热榜失败', e);
+                trendingItems.value = [];
+            } finally {
+                trendingLoading.value = false;
+            }
+        }
+
+        // ========== AI 创作 ==========
+        const contentTypes = [
+            { id: 'article', name: '📝 深度文章' },
+            { id: 'short_video', name: '🎬 短视频脚本' },
+            { id: 'code', name: '💻 代码生成' },
+            { id: 'marketing', name: '📢 营销文案' },
+            { id: 'story', name: '📖 创意故事' },
+            { id: 'academic', name: '🎓 学术论文' },
+            { id: 'xiaohongshu', name: '📕 小红书' },
+            { id: 'douyin', name: '🎵 抖音文案' },
+        ];
+
+        const creatorForm = reactive({
+            content_type: 'article',
+            topic: '',
+            style: 'professional',
+            language: 'zh',
+            length: 'medium',
+            extra_instructions: ''
+        });
+
+        const creatorResult = ref(null);
+        const creatorGenerating = ref(false);
+        const creationHistory = ref([]);
+
+        async function generateContent() {
+            if (!creatorForm.topic) return;
+            creatorGenerating.value = true;
+            creatorResult.value = null;
+            try {
+                const resp = await fetch(`${API}/api/creator/generate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(creatorForm)
+                });
+                const data = await resp.json();
+                if (data.success) {
+                    creatorResult.value = data.data;
+                    loadCreationHistory();
+                }
+            } catch (e) {
+                console.error('生成失败', e);
+            } finally {
+                creatorGenerating.value = false;
+            }
+        }
+
+        async function loadCreationHistory() {
+            try {
+                const resp = await fetch(`${API}/api/creator/history`);
+                const data = await resp.json();
+                if (data.success) creationHistory.value = data.data;
+            } catch (e) {}
+        }
+
+        function copyContent() {
+            if (creatorResult.value) {
+                navigator.clipboard.writeText(creatorResult.value.content);
+                alert('已复制到剪贴板');
+            }
+        }
+
+        // ========== 知识图谱 ==========
+        const graphTopic = ref('');
+        const graphDepth = ref(2);
+        const graphLoading = ref(false);
+        const currentGraph = ref(null);
+        const graphHistory = ref([]);
+
+        async function buildGraph() {
+            if (!graphTopic.value) return;
+            graphLoading.value = true;
+            try {
+                const resp = await fetch(`${API}/api/knowledge/build`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ topic: graphTopic.value, depth: graphDepth.value })
+                });
+                const data = await resp.json();
+                if (data.success) {
+                    currentGraph.value = data.data;
+                    renderGraph(data.data);
+                    loadGraphHistory();
+                }
+            } catch (e) {
+                console.error('构建图谱失败', e);
+            } finally {
+                graphLoading.value = false;
+            }
+        }
+
+        function renderGraph(graphData) {
+            nextTick(() => {
+                const container = document.getElementById('graphChart');
+                if (!container) return;
+
+                const chart = echarts.init(container);
+                const colors = {
+                    '核心概念': '#3b82f6',
+                    '技术': '#8b5cf6',
+                    '应用': '#10b981',
+                    '工具': '#f59e0b',
+                    '趋势': '#ec4899'
+                };
+
+                const nodes = graphData.nodes.map(n => ({
+                    id: n.id,
+                    name: n.label,
+                    symbolSize: n.size || 10,
+                    category: n.group || '默认',
+                    itemStyle: { color: colors[n.group] || '#3b82f6' },
+                    label: { show: true, fontSize: n.size > 15 ? 14 : 11 }
+                }));
+
+                const edges = graphData.edges.map(e => ({
+                    source: e.source,
+                    target: e.target,
+                    label: { show: false, formatter: e.label || '', fontSize: 10 },
+                    lineStyle: { color: '#334155', curveness: 0.1 }
+                }));
+
+                const categories = [...new Set(graphData.nodes.map(n => n.group || '默认'))].map(g => ({ name: g }));
+
+                chart.setOption({
+                    tooltip: {
+                        trigger: 'item',
+                        formatter: (p) => {
+                            if (p.dataType === 'node') return `<b>${p.name}</b><br/>分类: ${p.data.category}`;
+                            return `${p.data.source} → ${p.data.target}<br/>${p.data.label?.formatter || ''}`;
+                        }
+                    },
+                    legend: { data: categories.map(c => c.name), top: 10, textStyle: { color: '#94a3b8' } },
+                    series: [{
+                        type: 'graph',
+                        layout: 'force',
+                        data: nodes,
+                        links: edges,
+                        categories: categories,
+                        roam: true,
+                        draggable: true,
+                        force: { repulsion: 300, gravity: 0.1, edgeLength: [80, 200] },
+                        emphasis: { focus: 'adjacency', lineStyle: { width: 4 } },
+                        label: { color: '#f1f5f9' },
+                        lineStyle: { opacity: 0.6 }
+                    }]
+                });
+
+                window.addEventListener('resize', () => chart.resize());
+            });
+        }
+
+        async function loadGraphHistory() {
+            try {
+                const resp = await fetch(`${API}/api/knowledge/list`);
+                const data = await resp.json();
+                if (data.success) graphHistory.value = data.data;
+            } catch (e) {}
+        }
+
+        async function loadGraph(id) {
+            try {
+                const resp = await fetch(`${API}/api/knowledge/${id}`);
+                const data = await resp.json();
+                if (data.success) {
+                    currentGraph.value = data.data;
+                    renderGraph(data.data);
+                }
+            } catch (e) {}
+        }
+
+        // ========== 工作流 ==========
+        const workflowList = ref([]);
+        const showWorkflowEditor = ref(false);
+        const editingWorkflow = reactive({ id: null, name: '', description: '', nodes: [], connections: [] });
+
+        const nodeTypes = [
+            { type: 'input', label: '输入', icon: '📥' },
+            { type: 'ai_generate', label: 'AI生成', icon: '🤖' },
+            { type: 'transform', label: '转换', icon: '🔄' },
+            { type: 'condition', label: '条件', icon: '❓' },
+            { type: 'output', label: '输出', icon: '📤' },
+        ];
+
+        function getNodeIcon(type) {
+            const n = nodeTypes.find(nt => nt.type === type);
+            return n ? n.icon : '📦';
+        }
+
+        function addNode(nodeType) {
+            editingWorkflow.nodes.push({
+                id: `n${Date.now()}`,
+                type: nodeType.type,
+                label: nodeType.label,
+                config: {},
+                position: { x: 0, y: 0 }
+            });
+        }
+
+        function showWorkflowTemplate() {
+            editingWorkflow.id = null;
+            editingWorkflow.name = '';
+            editingWorkflow.description = '';
+            editingWorkflow.nodes = [];
+            editingWorkflow.connections = [];
+            showWorkflowEditor.value = true;
+        }
+
+        function editWorkflow(wf) {
+            editingWorkflow.id = wf.id;
+            editingWorkflow.name = wf.name;
+            editingWorkflow.description = wf.description || '';
+            editingWorkflow.nodes = [...(wf.nodes || [])];
+            editingWorkflow.connections = [...(wf.connections || [])];
+            showWorkflowEditor.value = true;
+        }
+
+        async function saveCurrentWorkflow() {
+            try {
+                const resp = await fetch(`${API}/api/workflow/save`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(editingWorkflow)
+                });
+                const data = await resp.json();
+                if (data.success) {
+                    showWorkflowEditor.value = false;
+                    loadWorkflows();
+                }
+            } catch (e) {
+                console.error('保存失败', e);
+            }
+        }
+
+        async function loadWorkflows() {
+            try {
+                const resp = await fetch(`${API}/api/workflow/list`);
+                const data = await resp.json();
+                if (data.success) workflowList.value = data.data;
+            } catch (e) {}
+        }
+
+        async function runWorkflow(id) {
+            try {
+                const resp = await fetch(`${API}/api/workflow/run?workflow_id=${id}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({})
+                });
+                const data = await resp.json();
+                if (data.success) {
+                    alert('工作流执行完成！\n\n' + JSON.stringify(data.data.final_output, null, 2).slice(0, 500));
+                }
+            } catch (e) {
+                console.error('运行失败', e);
+            }
+        }
+
+        async function deleteWorkflow(id) {
+            if (!confirm('确定删除此工作流？')) return;
+            try {
+                await fetch(`${API}/api/workflow/${id}`, { method: 'DELETE' });
+                loadWorkflows();
+            } catch (e) {}
+        }
+
+        async function loadWorkflowTemplates() {
+            try {
+                const resp = await fetch(`${API}/api/workflow/templates/list`);
+                const data = await resp.json();
+                if (data.success && data.data.length) {
+                    for (const tpl of data.data) {
+                        await fetch(`${API}/api/workflow/save`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(tpl)
+                        });
+                    }
+                    loadWorkflows();
+                    alert(`已加载 ${data.data.length} 个工作流模板`);
+                }
+            } catch (e) {}
+        }
+
+        // ========== 文档智能 ==========
+        const ocrText = ref('');
+        const ocrResult = ref(null);
+        const ocrLoading = ref(false);
+
+        async function analyzeDocument() {
+            if (!ocrText.value) return;
+            ocrLoading.value = true;
+            ocrResult.value = null;
+            try {
+                const resp = await fetch(`${API}/api/ocr/analyze?text=${encodeURIComponent(ocrText.value)}`, {
+                    method: 'POST'
+                });
+                const data = await resp.json();
+                if (data.success) ocrResult.value = data.data;
+            } catch (e) {
+                console.error('分析失败', e);
+            } finally {
+                ocrLoading.value = false;
+            }
+        }
+
+        // ========== 设置 ==========
+        const settings = reactive({
+            aiProvider: 'mock',
+            apiKey: '',
+            ollamaUrl: 'http://localhost:11434'
+        });
+
+        // ========== 工具函数 ==========
+        function renderMarkdown(text) {
+            if (!text) return '';
+            return text
+                .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+                .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+                .replace(/^# (.+)$/gm, '<h1>$1</h1>')
+                .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.+?)\*/g, '<em>$1</em>')
+                .replace(/`([^`]+)`/g, '<code>$1</code>')
+                .replace(/```(\w*)\n([\s\S]*?)```/g, '<pre><code>$2</code></pre>')
+                .replace(/\n\n/g, '</p><p>')
+                .replace(/\n/g, '<br>')
+                .replace(/^\- (.+)$/gm, '<li>$1</li>')
+                .replace(/^\d+\. (.+)$/gm, '<li>$1</li>');
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const d = new Date(dateStr);
+            return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
+        }
+
+        function refreshCurrent() {
+            if (currentModule.value === 'trending' && activeTrendingSource.value) {
+                loadTrending(activeTrendingSource.value);
+            }
+        }
+
+        // ========== 初始化 ==========
+        onMounted(() => {
+            loadTrendingSources();
+            loadCreationHistory();
+            loadGraphHistory();
+            loadWorkflows();
+        });
+
+        return {
+            currentModule, searchQuery, navItems, currentNavItem,
+            stats, quickActions, recentActivities,
+            trendingSources, activeTrendingSource, trendingItems, trendingLoading, loadTrending,
+            contentTypes, creatorForm, creatorResult, creatorGenerating, creationHistory, generateContent, copyContent,
+            graphTopic, graphDepth, graphLoading, currentGraph, graphHistory, buildGraph, loadGraph,
+            workflowList, showWorkflowEditor, editingWorkflow, nodeTypes, getNodeIcon, addNode,
+            showWorkflowTemplate, editWorkflow, saveCurrentWorkflow, runWorkflow, deleteWorkflow, loadWorkflowTemplates,
+            ocrText, ocrResult, ocrLoading, analyzeDocument,
+            settings,
+            renderMarkdown, formatDate, refreshCurrent
+        };
+    }
+}).mount('#app');
+</script>
+</body>
+</html>
