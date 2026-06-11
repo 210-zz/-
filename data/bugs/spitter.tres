@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BugData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/BugData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+bug_name = "喷射者"
+max_health = 40
+move_speed = 200.0
+ram_damage = 6
+ram_cooldown = 0.6
+ram_knockback = 30.0
+follow_distance = 50.0
+follow_speed = 160.0
+ability_type = 1
+ability_value = 5.0
+ability_duration = 3.0

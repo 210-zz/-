@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SkillOrb" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/SkillOrb.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+skill_name = "蒸汽爆炸"
+color = Color(0.7, 0.7, 0.7, 1)
+rarity = 2
+base_effect = "击退+致盲（敌人50% miss，3秒）"
+drop_rate = 0.0

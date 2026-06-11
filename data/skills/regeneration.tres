@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SkillOrb" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/SkillOrb.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+skill_name = "再生"
+color = Color(0.5, 1, 0.5, 1)
+rarity = 2
+base_effect = "所有单位+3 HP/s，免疫毒"
+drop_rate = 0.0

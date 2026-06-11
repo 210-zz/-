@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BugData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/BugData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+bug_name = "织网者"
+max_health = 45
+move_speed = 200.0
+ram_damage = 7
+ram_cooldown = 0.7
+ram_knockback = 40.0
+follow_distance = 45.0
+follow_speed = 180.0
+ability_type = 5
+ability_value = 0.6
+ability_duration = 4.0

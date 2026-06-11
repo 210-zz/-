@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BugData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/BugData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+bug_name = "工蜂"
+max_health = 50
+move_speed = 200.0
+ram_damage = 8
+ram_cooldown = 0.8
+ram_knockback = 50.0
+follow_distance = 30.0
+follow_speed = 200.0
+ability_type = 0
+ability_value = 0.0
+ability_duration = 0.0

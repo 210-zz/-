@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SkillOrb" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/SkillOrb.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+skill_name = "毒雾"
+color = Color(0, 0.8, 0, 1)
+rarity = 1
+base_effect = "8 DPS区域，4秒"
+drop_rate = 0.10

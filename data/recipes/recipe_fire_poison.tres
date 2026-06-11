@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SynthesisRecipe" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/SynthesisRecipe.gd" id="1"]
+[ext_resource type="Resource" path="res://data/skills/fire_bolt.tres" id="2"]
+[ext_resource type="Resource" path="res://data/skills/poison_cloud.tres" id="3"]
+[ext_resource type="Resource" path="res://data/skills/toxic_inferno.tres" id="4"]
+
+[resource]
+script = ExtResource("1")
+skill_a = ExtResource("2")
+skill_b = ExtResource("3")
+result = ExtResource("4")
+result_effect = "燃烧毒区域（50 DPS，4秒）"
+synthesis_time = 3.0

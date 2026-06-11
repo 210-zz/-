@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SkillOrb" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/SkillOrb.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+skill_name = "瘟疫"
+color = Color(0, 0.5, 0, 1)
+rarity = 2
+base_effect = "敌人死亡时爆炸（40伤害，传播毒）"
+drop_rate = 0.0

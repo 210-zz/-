@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SkillOrb" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/SkillOrb.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+skill_name = "冰锥"
+color = Color(0, 1, 1, 1)
+rarity = 0
+base_effect = "20伤害，减速30% 2秒，追踪投射物"
+drop_rate = 0.15

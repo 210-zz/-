@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SkillOrb" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/SkillOrb.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+skill_name = "复仇"
+color = Color(0, 0.3, 0.8, 1)
+rarity = 2
+base_effect = "反射80%伤害，+20护甲"
+drop_rate = 0.0
